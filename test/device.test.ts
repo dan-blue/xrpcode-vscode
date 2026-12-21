@@ -185,3 +185,23 @@ it("reports Stop without suppressing program failures", () => {
     execFileSync("python3", ["-c", failed], { stdio: "pipe" }),
   ).toThrow("test error");
 });
+
+it("enters BOOTSEL without waiting for a friendly REPL after USB disconnects", async () => {
+  const link = new Fake();
+  const session = new Session(link);
+  link.responses = ["True\x04"];
+  const original = link.write.bind(link);
+  link.write = async (b) => {
+    await original(b);
+    if (b.toString().includes("machine.bootloader()")) link.emit("close");
+  };
+  await session.bootloader();
+  expect(session.closed).toBe(true);
+  expect(link.sent.at(-1)).toBe("import machine\nmachine.bootloader()\x04");
+});
+it("does not send the reboot command if firmware lacks machine.bootloader", async () => {
+  const link = new Fake();
+  link.responses = ["False\x04"];
+  await expect(new Session(link).bootloader()).rejects.toThrow("Hold BOOTSEL");
+  expect(link.sent.join("")).not.toContain("machine.bootloader()");
+});

@@ -1,13 +1,15 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, readdir, realpath } from "node:fs/promises";
+import { join, basename } from "node:path";
 import { Board, bootBoard } from "../providers/firmware";
 
 export interface BootDrive {
   device: string;
   mount?: string;
   board: Board;
+  location?: string;
+  generation?: string;
 }
 interface Disk {
   name: string;
@@ -66,9 +68,30 @@ async function targets(): Promise<BootDrive[]> {
   return roots.map((mount) => ({ device: mount, mount, board: "RP2040" }));
 }
 
+// Linux exposes the same physical USB path in tty and block mode.
+export async function usbIdentity(kind: "tty" | "block", device: string) {
+  if (process.platform !== "linux") return {};
+  try {
+    const path = await realpath("/sys/class/" + kind + "/" + basename(device));
+    const location = path
+      .split("/")
+      .reverse()
+      .find((part) => /^\d+-\d+(\.\d+)*$/.test(part));
+    if (location) {
+      const generation = (
+        await readFile("/sys/bus/usb/devices/" + location + "/devnum", "utf8")
+      ).trim();
+      return { location, generation };
+    }
+  } catch {
+    /* Detached during discovery. */
+  }
+  return {};
+}
 export async function findBootDrives(): Promise<BootDrive[]> {
   const drives: BootDrive[] = [];
   for (const d of await targets()) {
+    Object.assign(d, await usbIdentity("block", d.device));
     if (!d.mount) {
       drives.push(d);
       continue;
@@ -91,7 +114,11 @@ export async function mountDrive(d: BootDrive) {
     timeout: 30000,
   });
   const found = (await findBootDrives()).find(
-    (candidate) => candidate.device === d.device && candidate.board === d.board,
+    (candidate) =>
+      candidate.device === d.device &&
+      candidate.board === d.board &&
+      candidate.location === d.location &&
+      candidate.generation === d.generation,
   );
   if (!found?.mount)
     throw Error("Mount the BOOTSEL drive in Files, then try again.");
