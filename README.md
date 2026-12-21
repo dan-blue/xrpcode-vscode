@@ -4,7 +4,7 @@ Develop Python programs for an XRP controller over USB or Bluetooth LE. The exte
 
 ## Install and run
 
-1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.1.1.vsix`. Open a trusted project folder.
+1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.1.2.vsix`. Open a trusted project folder.
 2. Install Microsoft Python and Pylance for editing. Run **XRP: Configure Python Completion** to add the bundled XRPLib signatures and common MicroPython definitions to your user Python analysis paths. Run it again after installing a new version. No desktop XRPLib install is required.
 3. Open the XRP activity bar and choose **Connect**. Connecting interrupts the current program. The list refreshes while open. Select by port, USB ID or serial number. Built-in UARTs are hidden, but you can still enter a path manually. The RP2040 XRP Beta shares USB ID 2e8a:0005 with other Pico boards. Unplug and reconnect the robot to see which entry changes. The Robot view shows the device, voltage and versions. Refresh to read them again. By default the extension scans every three seconds, offers new matches, and reconnects one remembered USB robot automatically when its serial number matches. Multiple matches require selection. Disable `xrp.autoReconnect` to turn off background discovery. Disconnect pauses discovery until you connect manually or reload.
 4. Run **XRP: Open Example**, choose `dashboard.py`, and save the file locally. Open **XRP: Sensor Dashboard**, then use **XRP: Run Once** in the Python editor. Use **XRP: Stop** to interrupt it. Keep wheels clear of the bench when testing motor programs.
@@ -32,6 +32,8 @@ Use **Connect Google Drive** to open the app's XRPCode folder or resume an exist
 ## Backup and recovery
 
 **Backup Robot** copies files to a timestamped directory locally or under Drive/Backups. **Restore Robot** merges a selected directory into the robot, replacing matching files. Empty directories are omitted. Check for a successful completion message before relying on a backup. Interrupted transfers may leave partial copies or .tmp files.
+
+When an XRP is already in BOOTSEL mode, look for **Bootloader Mode** in the Robot view and select **Install Firmware**. Linux can mount an unmounted RPI-RP2 or RP2350 USB drive with udisksctl when you choose Install. On macOS and Windows the drive must be mounted. If multiple drives are detected, choose the intended drive. Other Raspberry Pi boards share these IDs. Verify the physical board and drive before confirming. Discovery never flashes the board. Use Refresh if automatic discovery is disabled.
 
 **Update Firmware** uses the offline XRP MicroPython 1.25.0-preview.beta06 images from the original checkout. Check the installed version before choosing an update. Back up first, then hold BOOTSEL while connecting USB and select the mounted drive containing INFO_UF2.TXT. The extension checks the board model and image SHA-256. Leave USB connected during flashing. If automatic verification is unavailable, reconnect and inspect the reported model and version. For recovery start the command disconnected, choose RP2040 or RP2350, and follow the same procedure. Reinstall XRPLib if required and restore your backup.
 

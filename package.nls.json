@@ -33,5 +33,6 @@
   "api": "XRPLib Reference",
   "course": "Curriculum",
   "forum": "Community Forum",
-  "mount": "Add to Explorer"
+  "mount": "Add to Explorer",
+  "installFirmware": "Install Firmware"
 }

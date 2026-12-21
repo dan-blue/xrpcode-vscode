@@ -1,3 +1,4 @@
+import { BootDrive, findBootDrives, mountDrive } from "../device/bootloader";
 import * as v from "vscode";
 import { XRPContext, XRPFeature, confirm } from "../core";
 import { fs, walk, copyFile, child, exists, F } from "../providers/storage";
@@ -103,11 +104,48 @@ export const maintenance: XRPFeature = {
     const drivers = new Catalog(x);
     x.command("backup", () => backup(x));
     x.command("restore", () => backup(x, true));
-    x.command("firmware", async () => {
+    let updating = false;
+    async function update(detectedOnly: boolean) {
+      if (updating) return;
+      updating = true;
+      try {
+        await install(detectedOnly);
+      } finally {
+        updating = false;
+      }
+    }
+    x.command("installFirmware", () => update(true));
+    x.command("firmware", () => update(false));
+    async function install(detectedOnly: boolean) {
+      if (detectedOnly && x.session)
+        throw Error(
+          "Disconnect your serial session before installing firmware on another controller.",
+        );
+      let target: BootDrive | undefined;
+      if (!x.session) {
+        const drives = await findBootDrives().catch(() => []);
+        if (drives.length === 1) target = drives[0];
+        else if (drives.length > 1) {
+          const choice = await v.window.showQuickPick(
+            drives.map((d) => ({
+              label: d.board + " · " + (d.mount ?? d.device),
+              description: d.device,
+              drive: d,
+            })),
+            { placeHolder: "Select the XRP boot drive to flash" },
+          );
+          if (!choice) return;
+          target = choice.drive;
+        } else if (detectedOnly)
+          throw Error(
+            "No BOOTSEL drive detected. Reconnect the controller in BOOTSEL mode or select the drive manually with XRP: Update Firmware.",
+          );
+      }
       if (x.session?.link.label.startsWith("BLE"))
         throw Error("Use USB for firmware updates");
       const machine = x.info?.machine.match(/RP(?:2040|2350)/)?.[0];
-      const board = (machine ??
+      const board = (target?.board ??
+        machine ??
         (await v.window.showQuickPick(["RP2040", "RP2350"], {
           placeHolder: "Select the XRP controller for recovery",
         }))) as Board | undefined;
@@ -115,6 +153,7 @@ export const maintenance: XRPFeature = {
       const [release] = await firmware.listReleases(board);
       const bytes = await firmware.download(release);
       if (
+        !target &&
         !(await confirm(
           "Install XRP MicroPython " +
             release.version +
@@ -124,12 +163,48 @@ export const maintenance: XRPFeature = {
         ))
       )
         return;
-      const dir = await folder();
+      const dir = target
+        ? v.Uri.file(await mountDrive(target))
+        : await folder();
       if (!dir) return;
       const info = await fs.readFile(child(dir, "INFO_UF2.TXT"));
       verifyFirmware(release, Buffer.from(info).toString(), bytes);
-      if (!(await confirm("Flash " + board + " at " + dir.fsPath + "?")))
+      if (
+        !(await confirm(
+          "Install XRP MicroPython " +
+            release.version +
+            " on " +
+            board +
+            " at " +
+            dir.fsPath +
+            "? Confirm this is your XRP. Other boards share this bootloader. Existing firmware will be replaced and files may be lost.",
+        ))
+      )
         return;
+      if (target) {
+        const current = await findBootDrives();
+        if (
+          !current.some(
+            (d) =>
+              d.device === target.device &&
+              d.mount &&
+              v.Uri.file(d.mount).fsPath === dir.fsPath &&
+              d.board === board,
+          )
+        )
+          throw Error(
+            "The selected boot drive changed. Select your XRP again.",
+          );
+        if (x.session)
+          throw Error(
+            "A serial connection became active. Disconnect and try again.",
+          );
+      }
+      verifyFirmware(
+        release,
+        Buffer.from(await fs.readFile(child(dir, "INFO_UF2.TXT"))).toString(),
+        bytes,
+      );
       x.session?.shutdown();
       await fs.writeFile(child(dir, "firmware.uf2"), bytes);
       const start = Date.now();
@@ -149,7 +224,7 @@ export const maintenance: XRPFeature = {
           );
         else void v.window.showInformationMessage("Firmware version verified.");
       });
-    });
+    }
     for (const key of ["library", "drivers"])
       x.command(key, async () => {
         const root = x.root,

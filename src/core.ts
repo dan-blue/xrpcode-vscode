@@ -1,3 +1,4 @@
+import type { BootDrive } from "./device/bootloader";
 import * as v from "vscode";
 import { Session } from "./device/session";
 import { Files, Robot, child, F } from "./providers/storage";
@@ -44,6 +45,7 @@ export class Item extends v.TreeItem {
   }
 }
 export class XRPContext {
+  boots: BootDrive[] = [];
   session?: Session;
   info?: Awaited<ReturnType<Session["info"]>>;
   drive?: v.Uri;
@@ -154,7 +156,20 @@ export function views(x: XRPContext) {
             new Item("XRPLib " + x.info.library),
             item("disconnect", "debug-disconnect"),
           ]
-        : [item("connect", "plug")],
+        : [
+            ...x.boots.flatMap((d) => [
+              new Item(d.board + " · Bootloader Mode", undefined, "warning"),
+              new Item(
+                d.mount ?? d.device + " · Unmounted",
+                undefined,
+                "drive",
+              ),
+            ]),
+            ...(x.boots.length
+              ? [item("installFirmware", "cloud-download")]
+              : []),
+            item("connect", "plug"),
+          ],
     files: () =>
       x.info
         ? [new Item("XRP", "", "root-folder", x.root, true)]
@@ -218,8 +233,14 @@ export function views(x: XRPContext) {
           x.info.id.slice(-5) +
           " " +
           (x.info.battery ? x.info.battery.toFixed(1) + "V" : "")
-        : "$(plug) XRP";
-      x.status.command = x.info ? "xrp.disconnect" : "xrp.connect";
+        : x.boots.length
+          ? "$(warning) XRP · BOOTSEL"
+          : "$(plug) XRP";
+      x.status.command = x.info
+        ? "xrp.disconnect"
+        : x.boots.length
+          ? "xrp.installFirmware"
+          : "xrp.connect";
       x.status.show();
     }),
   );

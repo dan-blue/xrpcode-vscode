@@ -1,6 +1,11 @@
+import { findBootDrives } from "../device/bootloader";
 import { choices, candidates } from "../device/discovery";
-type Selection = v.QuickPickItem & { serial?: string };
-async function selectPort(c: v.ExtensionContext, serial?: string) {
+type Selection = v.QuickPickItem & { serial?: string; boot?: boolean };
+async function selectPort(
+  c: v.ExtensionContext,
+  bootChoice: () => Selection[],
+  serial?: string,
+) {
   const picker = v.window.createQuickPick<Selection>();
   picker.title = "XRP · USB discovery";
   picker.placeholder =
@@ -19,7 +24,7 @@ async function selectPort(c: v.ExtensionContext, serial?: string) {
     if (loading || disposed) return;
     loading = true;
     try {
-      const found = choices(await ports(c), serial);
+      const found = [...choices(await ports(c), serial), ...bootChoice()];
       const signature = JSON.stringify(found);
       if (disposed || previous === signature) return;
       previous = signature;
@@ -102,7 +107,25 @@ export const connection: XRPFeature = {
       if (busy) return;
       busy = true;
       try {
-        const choice = await selectPort(x.c, serial);
+        await checkBoot();
+        const choice = await selectPort(
+          x.c,
+          () =>
+            x.boots.length
+              ? [
+                  {
+                    label: "$(chip) Bootloader Mode · Install Firmware",
+                    detail: x.boots
+                      .map((d) => d.board + " · " + (d.mount ?? d.device))
+                      .join(", "),
+                    boot: true,
+                  },
+                ]
+              : [],
+          serial,
+        );
+        if (choice?.boot)
+          return v.commands.executeCommand("xrp.installFirmware");
         if (!choice) return;
         let path = choice.label;
         if (path === "Enter port manually") {
@@ -152,7 +175,27 @@ export const connection: XRPFeature = {
       return x.device.input("\r");
     });
     x.command("reset", () => x.device.reset());
+    let scanningBoot = false;
+    async function checkBoot() {
+      if (scanningBoot) return;
+      scanningBoot = true;
+      try {
+        const next = x.session ? [] : await findBootDrives();
+        if (JSON.stringify(next) === JSON.stringify(x.boots)) return;
+        x.boots = next;
+        x.events.fire();
+      } catch {
+        // Keep normal serial discovery usable without OS volume utilities.
+        if (x.boots.length) {
+          x.boots = [];
+          x.events.fire();
+        }
+      } finally {
+        scanningBoot = false;
+      }
+    }
     x.command("refresh", async () => {
+      await checkBoot();
       const s = x.session;
       if (s && !s.running) {
         const info = await s.info();
@@ -206,8 +249,12 @@ export const connection: XRPFeature = {
         busy = false;
       }
     }
-    const timer = setInterval(discover, 3000);
-    void discover();
+    function poll() {
+      if (settings().get("autoReconnect")) void checkBoot();
+      void discover();
+    }
+    const timer = setInterval(poll, 3000);
+    poll();
     x.add(
       new v.Disposable(() => {
         clearInterval(timer);

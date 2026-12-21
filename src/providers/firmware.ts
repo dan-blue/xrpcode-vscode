@@ -30,12 +30,21 @@ export class Bundled implements FirmwareProvider {
     return this.load(release.path);
   }
 }
+export function bootBoard(info: string): Board | undefined {
+  const id = info
+    .match(/^Board-ID:[ \t]*([^\r\n]+)/im)?.[1]
+    .trim()
+    .toUpperCase();
+  if (id === "RPI-RP2") return "RP2040";
+  if (id === "RP2350" || id === "RP2040") return id;
+  return undefined;
+}
 export function verifyFirmware(
   release: FirmwareRelease,
   info: string,
   bytes: Uint8Array,
 ) {
-  const board = info.match(/RP(?:2040|2350)/i)?.[0].toUpperCase();
+  const board = bootBoard(info);
   if (board !== release.board)
     throw Error("Wrong or unidentified BOOTSEL drive");
   if (createHash("sha256").update(bytes).digest("hex") !== release.sha256)

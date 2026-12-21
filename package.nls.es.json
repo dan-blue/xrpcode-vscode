@@ -33,5 +33,6 @@
   "api": "Referencia",
   "course": "Curso",
   "forum": "Foro",
-  "mount": "Agregar al explorador"
+  "mount": "Agregar al explorador",
+  "installFirmware": "Instalar firmware"
 }

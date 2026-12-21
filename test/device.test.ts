@@ -100,7 +100,9 @@ it("verifies both exact UF2 payloads and rejects mismatches", async () => {
     const bytes = await source.download(release);
     verifyFirmware(release, "Board-ID: " + board, bytes);
     expect(() => verifyFirmware(release, "unknown", bytes)).toThrow();
-    expect(() => verifyFirmware(release, board, bytes.slice(4))).toThrow();
+    expect(() =>
+      verifyFirmware(release, "Board-ID: " + board, bytes.slice(4)),
+    ).toThrow();
   }
 });
 it("resolves all packaged driver sources and dependencies", () => {
