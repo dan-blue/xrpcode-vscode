@@ -39,5 +39,4 @@ Use **Connect Google Drive** to open the app's XRPCode folder or resume an exist
 
 Use Node 24, npm and Python 3.10+. Run `npm ci`, `npm run build`, then F5 in VS Code. Run `npm test` and `npm run test:host`. Set VSCODE_EXECUTABLE_PATH to an existing desktop Code executable to avoid downloading a test build. The Linux test uses a virtual serial port. Run `npm run package` for a universal VSIX.
 
-See [developer notes](docs/development.md) for module registration, validation and remaining hardware checks. See [notices](NOTICE.md) and [GPLv3](LICENSE).
-
+See `docs/development.md` for module registration, validation and remaining hardware checks. See `NOTICE.md` and `LICENSE` (GPLv3).
