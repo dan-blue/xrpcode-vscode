@@ -1,6 +1,6 @@
 {
   "name": "xrpcode",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Develop and deploy Python programs on XRP robots over USB and Bluetooth.",
   "main": "./dist/extension.js",
   "scripts": {

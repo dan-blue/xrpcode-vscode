@@ -4,7 +4,7 @@ Develop Python programs for an XRP controller over USB or Bluetooth LE. The exte
 
 ## Install and run
 
-1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.1.2.vsix`. Open a trusted project folder.
+1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.1.3.vsix`. Open a trusted project folder.
 2. Install Microsoft Python and Pylance for editing. Run **XRP: Configure Python Completion** to add the bundled XRPLib signatures and common MicroPython definitions to your user Python analysis paths. Run it again after installing a new version. No desktop XRPLib install is required.
 3. Open the XRP activity bar and choose **Connect**. Connecting interrupts the current program. The list refreshes while open. Select by port, USB ID or serial number. Built-in UARTs are hidden, but you can still enter a path manually. The RP2040 XRP Beta shares USB ID 2e8a:0005 with other Pico boards. Unplug and reconnect the robot to see which entry changes. The Robot view shows the device, voltage and versions. Refresh to read them again. By default the extension scans every three seconds, offers new matches, and reconnects one remembered USB robot automatically when its serial number matches. Multiple matches require selection. Disable `xrp.autoReconnect` to turn off background discovery. Disconnect pauses discovery until you connect manually or reload.
 4. Run **XRP: Open Example**, choose `dashboard.py`, and save the file locally. Open **XRP: Sensor Dashboard**, then use **XRP: Run Once** in the Python editor. Use **XRP: Stop** to interrupt it. Keep wheels clear of the bench when testing motor programs.

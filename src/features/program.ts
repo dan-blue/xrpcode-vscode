@@ -76,13 +76,15 @@ export const program: XRPFeature = {
       const code = "# XRPCode launcher\n" + launcher(target.path);
       if (mode !== "once") await fs.writeFile(main, Buffer.from(code));
       if (mode === "startup") return;
-      x.open();
+      await x.open();
+      x.output.fire("\r\nRunning " + posix.basename(u.path) + "\r\n");
       const source =
         mode === "once"
           ? launcher(u.path, Buffer.from(await fs.readFile(u)).toString())
           : code;
       try {
         await s.exec(cleanup + source, true);
+        x.output.fire("\r\n>>> ");
       } finally {
         x.events.fire();
       }

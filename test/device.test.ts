@@ -16,6 +16,8 @@ class Fake extends EventEmitter {
     this.sent.push(s);
     if (s.endsWith("\x01"))
       this.emit("data", Buffer.from("raw REPL; CTRL-B to exit\r\n>"));
+    if (s === "\x02")
+      this.emit("data", Buffer.from("MicroPython banner\r\n>>> "));
     if (s === "\x04") {
       const data = this.responses.shift();
       if (data === "hang") return;
@@ -134,4 +136,52 @@ it("times out a missing raw response", async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+it("shows an input prompt immediately and hides split raw REPL delimiters", async () => {
+  const port = new Fake(),
+    session = new Session(port);
+  port.responses = ["hang"];
+  let output = "";
+  session.on("output", (b) => {
+    output += b.toString();
+  });
+  const running = session.exec("input('Name: ')", true);
+  await vi.waitFor(() => expect(port.sent).toContain("\x04"));
+  port.emit("data", Buffer.from("OKName: "));
+  await vi.waitFor(() => expect(session.running).toBe(true));
+  const prompt = output;
+  port.emit("data", Buffer.from("\x04"));
+  port.emit("data", Buffer.from("\x04"));
+  port.emit("data", Buffer.from(">"));
+  await running;
+  expect(prompt).toBe("Name: ");
+  expect(output).toBe("Name: ");
+});
+
+it("keeps the run preamble compatible with XRP MicroPython string prefixes", () => {
+  // Reproduce the board's str.startswith restriction in an isolated interpreter.
+  const fixture = `
+import sys
+class Prefix(str):
+ def startswith(self, prefix):
+  if not isinstance(prefix,str): raise TypeError("expected a string")
+  return super().startswith(prefix)
+sys.modules[Prefix("XRPLib_fixture")]=None
+`;
+  const preamble = cleanup.split("for _key in")[0];
+  expect(
+    execFileSync("python3", ["-c", fixture + preamble + "print('ready')"])
+      .toString()
+      .trim(),
+  ).toBe("ready");
+});
+it("reports Stop without suppressing program failures", () => {
+  const stopped = launcher("/blink.py", "raise KeyboardInterrupt");
+  expect(execFileSync("python3", ["-c", stopped]).toString().trim()).toBe(
+    "Program stopped.",
+  );
+  const failed = launcher("/blink.py", "raise ValueError('test error')");
+  expect(() =>
+    execFileSync("python3", ["-c", failed], { stdio: "pipe" }),
+  ).toThrow("test error");
 });

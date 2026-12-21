@@ -94,7 +94,11 @@ export const connection: XRPFeature = {
         retry = !link.label.startsWith("BLE");
         await x.c.globalState.update("usb", serial);
         x.events.fire();
-        if (info.battery && info.battery < 5)
+        if (info.battery > 0 && info.battery < 0.45)
+          void v.window.showInformationMessage(
+            "XRP battery power appears off. USB still supports programming. Check the power switch before using motors.",
+          );
+        else if (info.battery && info.battery < 5)
           void v.window.showWarningMessage(
             "XRP battery low. Replace batteries.",
           );
@@ -170,8 +174,8 @@ export const connection: XRPFeature = {
         await openMonitor(x.c, port);
       }
     });
-    x.command("repl", () => {
-      x.open();
+    x.command("repl", async () => {
+      await x.open();
       return x.device.input("\r");
     });
     x.command("reset", () => x.device.reset());

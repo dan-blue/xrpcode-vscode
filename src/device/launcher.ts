@@ -27,6 +27,8 @@ if not _skip:
  try:
   ${load}
   exec(_program,globals())
+ except KeyboardInterrupt:
+  print("Program stopped.")
  finally:
   import sys,gc
   sys.modules.pop('XRPLib.resetbot',None)
@@ -39,7 +41,7 @@ if not _skip:
 }
 export const cleanup = `import sys,gc
 for _mod in list(sys.modules):
- if not _mod.startswith(('XRPLib','ble','phew')) and getattr(sys.modules[_mod],'__file__',''):
+ if not (_mod.startswith('XRPLib') or _mod.startswith('ble') or _mod.startswith('phew')) and getattr(sys.modules[_mod],'__file__',''):
   del sys.modules[_mod]
 for _key in list(globals()):
  if not _key.startswith('__') and _key not in ('gc','sys'):

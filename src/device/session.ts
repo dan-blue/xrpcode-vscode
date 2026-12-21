@@ -57,7 +57,11 @@ export class Session extends EventEmitter {
         this.emit("output", Buffer.from(part.replace("\x04", ""), "latin1"));
       p.resolve(Buffer.from(part, "latin1").toString());
     } else if (p.stream) {
-      const n = Math.max(0, this.buf.length - 2);
+      // Only a trailing EOT can start the raw REPL terminator.
+      // Holding normal bytes here truncates prompts until the next packet.
+      const n = this.buf.endsWith("\x04")
+        ? this.buf.length - 1
+        : this.buf.length;
       this.emit(
         "output",
         Buffer.from(this.buf.slice(0, n).replace("\x04", ""), "latin1"),
@@ -159,7 +163,12 @@ export class Session extends EventEmitter {
     } finally {
       this.collecting = false;
       this.running = false;
-      if (!this.closed) await this.send("\x02");
+      if (!this.closed) {
+        // Drain the friendly REPL banner here so background file reads
+        // cannot print it in the terminal or race the next command.
+        this.buf = "";
+        await this.exchange("\x02", ">>> ");
+      }
     }
   }
   exec(code: string, stream = false) {
@@ -167,7 +176,7 @@ export class Session extends EventEmitter {
   }
   async info() {
     const response = await this.exec(
-      "import machine,sys,os,json,binascii\ntry:\n with open('/lib/XRPLib/version.py') as _ver:\n  v=_ver.read().split('=')[-1].strip().strip(chr(34)).strip(chr(39))\nexcept Exception:\n v='unknown'\ntry:\n b=machine.ADC(machine.Pin('BOARD_VIN_MEASURE')).read_u16()*14/65536\nexcept Exception:\n b=0\nprint(json.dumps([binascii.hexlify(machine.unique_id()).decode(),os.uname().machine,sys.version,v,b]))",
+      "import machine,sys,os,json,binascii\ntry:\n with open('/lib/XRPLib/version.py') as _ver:\n  v=_ver.read().split('=')[-1].strip().strip(chr(34)).strip(chr(39))\nexcept Exception:\n v='unknown' if 'XRPLib' in (os.listdir('/lib') if 'lib' in os.listdir('/') else []) else 'not installed'\ntry:\n b=machine.ADC(machine.Pin('BOARD_VIN_MEASURE')).read_u16()*14/65536\nexcept Exception:\n b=0\nprint(json.dumps([binascii.hexlify(machine.unique_id()).decode(),os.uname().machine,sys.version,v,b]))",
     );
     const [id, machine, version, library, battery] = JSON.parse(response) as [
       string,

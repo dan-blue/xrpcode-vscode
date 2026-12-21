@@ -28,6 +28,8 @@ while True:
         if b == 1:
             code.clear()
             os.write(master,b'raw REPL; CTRL-B to exit\r\n>')
+        elif b == 2:
+            os.write(master,b'MicroPython\r\n>>> ')
         elif b == 4:
             if b'unique_id' in code:
                 out = b'["a42","XRP RP2040","1.25","2.1.3",6.1]'

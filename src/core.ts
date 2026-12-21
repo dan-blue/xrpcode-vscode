@@ -111,22 +111,34 @@ export class XRPContext {
       (_, token) => task(token),
     );
   }
-  open() {
+  private ready?: Promise<void>;
+  async open() {
     if (!this.terminal) {
+      let started!: () => void;
+      this.ready = new Promise((resolve) => {
+        started = resolve;
+      });
       this.terminal = v.window.createTerminal({
         name: "XRP REPL",
         pty: {
           onDidWrite: this.output.event,
-          open: () => this.output.fire("XRP MicroPython\r\n"),
+          open: () => {
+            this.output.fire("XRP MicroPython\r\n");
+            started();
+          },
           close: () => {
             this.terminal = undefined;
+            started();
           },
           handleInput: (s: string) => this.session?.input(s).catch(fail),
         },
       });
       this.add(this.terminal);
     }
-    this.terminal.show(true);
+    const terminal = this.terminal;
+    terminal.show(true);
+    await this.ready;
+    if (terminal !== this.terminal) throw Error("XRP terminal closed");
   }
 }
 export function views(x: XRPContext) {
@@ -153,7 +165,9 @@ export function views(x: XRPContext) {
                 (x.info.battery ? x.info.battery.toFixed(2) + " V" : "unknown"),
             ),
             new Item(x.info.version),
-            new Item("XRPLib " + x.info.library),
+            x.info.library === "not installed"
+              ? new Item("Install XRPLib", "library", "cloud-download")
+              : new Item("XRPLib " + x.info.library),
             item("disconnect", "debug-disconnect"),
           ]
         : [
