@@ -2,7 +2,8 @@ import { it, expect, vi, afterEach } from "vitest";
 import type { Uri } from "vscode";
 import { posix } from "node:path";
 import { Google } from "../src/providers/google";
-import { Files, child } from "../src/providers/storage";
+import type { Session } from "../src/device/session";
+import { Files, child, Robot } from "../src/providers/storage";
 vi.mock("vscode", () => ({
   FileType: { Directory: 2, File: 1 },
   FileChangeType: { Created: 1, Changed: 2, Deleted: 3 },
@@ -24,7 +25,8 @@ vi.mock("vscode", () => ({
   },
   FileSystemError: {
     FileExists: () => Error("exists"),
-    FileNotFound: () => Error("missing"),
+    FileNotFound: () =>
+      Object.assign(Error("missing"), { code: "FileNotFound" }),
   },
 }));
 afterEach(() => vi.unstubAllGlobals());
@@ -105,4 +107,41 @@ it("creates parent folders in order and respects overwrite flags", async () => {
   ).rejects.toThrow("exists");
   expect(store.write).not.toHaveBeenCalled();
   expect(() => child(uri, "../escape")).toThrow();
+});
+
+it("reports missing /lib as FileNotFound so VS Code can create /lib/XRPLib", async () => {
+  const commands: string[] = [];
+  const exec = vi.fn(async (code: string) => {
+    commands.push(code);
+    if (commands.length === 1)
+      throw Error(
+        'Traceback (most recent call last):\r\n  File "<stdin>", line 2, in <module>\r\nOSError: [Errno 2] ENOENT',
+      );
+    return "[]";
+  });
+  const files = new Files(
+    new Robot(() => ({ exec }) as unknown as Session),
+    () => {},
+  );
+  const target = { path: "/lib/XRPLib", with: (p: object) => p } as Uri;
+  await expect(files.stat(target)).rejects.toMatchObject({
+    code: "FileNotFound",
+  });
+  await files.createDirectory(target);
+  expect(commands.filter((c) => c.includes("os.mkdir"))).toEqual([
+    'import os\nos.mkdir("/lib")',
+    'import os\nos.mkdir("/lib/XRPLib")',
+  ]);
+});
+it("preserves other filesystem failures when probing the library folder", async () => {
+  const failure = Error("OSError: [Errno 5] EIO");
+  const robot = new Robot(
+    () =>
+      ({
+        exec: async () => {
+          throw failure;
+        },
+      }) as unknown as Session,
+  );
+  await expect(robot.list({ path: "/lib" } as Uri)).rejects.toBe(failure);
 });
