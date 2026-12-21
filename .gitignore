@@ -5,3 +5,13 @@ dist/
 .vscode-test/
 __pycache__/
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+client_secret*.json
+credentials.json
+.vscode/settings.json
+.venv/
+.DS_Store
+Thumbs.db

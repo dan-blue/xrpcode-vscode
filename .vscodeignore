@@ -9,3 +9,12 @@ node_modules/react/**
 node_modules/react-dom/**
 node_modules/scheduler/**
 node_modules/@microsoft/**
+.env
+.env.*
+**/*.pem
+**/*.key
+**/client_secret*.json
+**/credentials.json
+.venv/**
+**/__pycache__/**
+*.log
