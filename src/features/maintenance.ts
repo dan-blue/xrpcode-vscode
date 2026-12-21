@@ -46,7 +46,7 @@ class Catalog implements DriverProvider{
  seen.add(p)
  const manifest:Manifest=JSON.parse(Buffer.from(await fs.readFile(this.x.resource(p))).toString())
  for(const [,dep] of manifest.deps??[])await visit(dep)
- for(const [dest,src] of manifest.urls)if(src.endsWith('.py'))files.set(dest,this.x.resource(src))
+ for(const [dest,src] of manifest.urls)if(/\.(py|bin)$/.test(src))files.set(dest,this.x.resource(src))
  }
  await visit(path)
  return files
