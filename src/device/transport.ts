@@ -1,3 +1,4 @@
+import type { Port } from "./discovery";
 import * as v from "vscode";
 import { SerialPort } from "serialport";
 import { EventEmitter } from "node:events";
@@ -17,21 +18,21 @@ async function monitor(c: v.ExtensionContext) {
   if (!v.extensions.getExtension("ms-vscode.vscode-serial-monitor")) return;
   return getSerialMonitorApi(Version.latest, c).catch(() => undefined);
 }
+export function scan(): Promise<Port[]> {
+  return SerialPort.list();
+}
 export async function ports(c: v.ExtensionContext) {
   const api = await monitor(c);
-  const native = await SerialPort.list();
-  const list = native.map((p) => ({
-    label: p.path,
-    description: p.manufacturer,
-    serial: p.serialNumber,
-  }));
+  const list = await scan();
   for (const port of (await api?.listAvailablePorts().catch(() => [])) || []) {
-    if (!list.some((x) => x.label === port.portName))
-      list.push({
-        label: port.portName,
-        description: port.friendlyName,
-        serial: undefined,
-      });
+    let match = list.find((p) => p.path === port.portName);
+    if (!match) {
+      match = { path: port.portName };
+      list.push(match);
+    }
+    match.friendlyName ??= port.friendlyName;
+    match.vendorId ??= port.vid;
+    match.productId ??= port.pid;
   }
   return list;
 }

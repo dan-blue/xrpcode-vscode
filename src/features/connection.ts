@@ -1,7 +1,58 @@
+import { choices, candidates } from "../device/discovery";
+type Selection = v.QuickPickItem & { serial?: string };
+async function selectPort(c: v.ExtensionContext, serial?: string) {
+  const picker = v.window.createQuickPick<Selection>();
+  picker.title = "XRP · USB discovery";
+  picker.placeholder =
+    "Plug in an XRP or choose a connection. Connecting interrupts running code.";
+  picker.matchOnDetail = true;
+  picker.matchOnDescription = true;
+  const alternatives = [
+    { label: "Bluetooth LE" },
+    { label: "Enter port manually" },
+  ];
+  picker.items = alternatives;
+  let loading = false,
+    disposed = false,
+    previous = "";
+  async function refresh() {
+    if (loading || disposed) return;
+    loading = true;
+    try {
+      const found = choices(await ports(c), serial);
+      const signature = JSON.stringify(found);
+      if (disposed || previous === signature) return;
+      previous = signature;
+      picker.title = found.length
+        ? "XRP · Select a USB device"
+        : "XRP · Looking for USB devices…";
+      picker.items = [...found, ...alternatives];
+    } catch {
+      if (!disposed)
+        picker.title = "USB discovery failed · enter a port manually";
+    } finally {
+      loading = false;
+    }
+  }
+  const timer = setInterval(refresh, 1500);
+  void refresh();
+  try {
+    return await new Promise<Selection | undefined>((resolve) => {
+      picker.onDidAccept(() => resolve(picker.selectedItems[0]));
+      picker.onDidHide(() => resolve(undefined));
+      picker.show();
+    });
+  } finally {
+    disposed = true;
+    clearInterval(timer);
+    picker.dispose();
+  }
+}
 import * as v from "vscode";
 import { XRPFeature, confirm } from "../core";
 import { Session, DeviceTransport } from "../device/session";
 import {
+  scan,
   ports,
   usb,
   bluetooth,
@@ -23,6 +74,7 @@ export const connection: XRPFeature = {
       s.on("output", (data) => x.output.fire(x.decoder.write(data)));
       s.once("end", () => {
         if (x.session === s) {
+          lastSeen = "";
           x.session = undefined;
           x.info = undefined;
           x.events.fire();
@@ -34,7 +86,7 @@ export const connection: XRPFeature = {
         if (x.session !== s) return;
         x.info = info;
         serial = number;
-        retry = true;
+        retry = !link.label.startsWith("BLE");
         await x.c.globalState.update("usb", serial);
         x.events.fire();
         if (info.battery && info.battery < 5)
@@ -50,17 +102,7 @@ export const connection: XRPFeature = {
       if (busy) return;
       busy = true;
       try {
-        const choice = await v.window.showQuickPick(
-          [
-            ...(await ports(x.c)),
-            { label: "Bluetooth LE" },
-            { label: "Enter port manually" },
-          ],
-          {
-            placeHolder:
-              "Select XRP · connecting interrupts the current program",
-          },
-        );
+        const choice = await selectPort(x.c, serial);
         if (!choice) return;
         let path = choice.label;
         if (path === "Enter port manually") {
@@ -118,32 +160,54 @@ export const connection: XRPFeature = {
       }
       x.events.fire();
     });
-    const timer = setInterval(async () => {
-      if (
-        !retry ||
-        busy ||
-        x.session ||
-        !serial ||
-        !settings().get("autoReconnect")
-      )
+    let lastSeen = "";
+    async function discover() {
+      if (!retry || busy || x.session || !settings().get("autoReconnect"))
         return;
       busy = true;
       try {
-        const { SerialPort } = await import("serialport");
-        const matches = (await SerialPort.list()).filter(
-          (p) => p.serialNumber === serial,
+        const found = candidates(await scan(), serial);
+        if (!retry || x.session) return;
+        const signature = JSON.stringify(
+          found.map((p) => [p.path, p.serialNumber]).sort(),
         );
-        if (matches.length === 1 && retry)
-          await attach(await usb(x.c, matches[0].path), serial);
+        if (!found.length) {
+          lastSeen = "";
+          return;
+        }
+        if (signature === lastSeen) return;
+        lastSeen = signature;
+        if (found.length === 1 && serial && found[0].serialNumber === serial) {
+          try {
+            await attach(await usb(x.c, found[0].path), serial);
+          } catch {
+            void v.window.showWarningMessage(
+              "XRP reconnect failed. Use XRP: Connect to retry.",
+            );
+          }
+          return;
+        }
+        const message =
+          found.length > 1
+            ? "Multiple possible XRP devices detected."
+            : choices(found)[0].description +
+              " detected on " +
+              found[0].path +
+              ".";
+        void v.window
+          .showInformationMessage(message, "Select USB device")
+          .then((action) => {
+            if (action && retry && !x.session)
+              void v.commands.executeCommand("xrp.connect");
+          });
       } catch {
-        retry = false;
-        void v.window.showWarningMessage(
-          "XRP reconnect failed. Use XRP: Connect to retry.",
-        );
+        // A transient enumeration failure should not disable future scans.
       } finally {
         busy = false;
       }
-    }, 4000);
+    }
+    const timer = setInterval(discover, 3000);
+    void discover();
     x.add(
       new v.Disposable(() => {
         clearInterval(timer);

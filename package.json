@@ -1,6 +1,6 @@
 {
   "name": "xrpcode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Develop and deploy Python programs on XRP robots over USB and Bluetooth.",
   "main": "./dist/extension.js",
   "scripts": {
@@ -367,7 +367,7 @@
         "xrp.autoReconnect": {
           "type": "boolean",
           "default": true,
-          "description": "Reconnect the previously selected XRP USB device by serial number.",
+          "description": "Look for XRP USB devices, offer new matches and automatically reconnect a single previously selected robot by serial number.",
           "scope": "application"
         }
       }
