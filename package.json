@@ -1,6 +1,6 @@
 {
   "name": "xrpcode",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Develop and deploy Python programs on XRP robots over USB and Bluetooth.",
   "main": "./dist/extension.js",
   "scripts": {
@@ -238,6 +238,16 @@
       {
         "command": "xrp.installFirmware",
         "title": "%installFirmware%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.provision",
+        "title": "%provision%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.bootloader",
+        "title": "%bootloader%",
         "category": "XRP"
       }
     ],

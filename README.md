@@ -11,11 +11,11 @@ npm ci
 npm run package
 ```
 
-The package command type-checks and bundles the extension, then writes `xrpcode-0.1.3.vsix` in the project directory. Generated packages stay out of Git.
+The package command type-checks and bundles the extension, then writes `xrpcode-0.2.0.vsix` in the project directory. Generated packages stay out of Git.
 
 ## Install and run
 
-1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.1.3.vsix`. Open a trusted project folder.
+1. In VS Code 1.96 or later, open **Extensions → … → Install from VSIX** and choose `xrpcode-0.2.0.vsix`. Open a trusted project folder.
 2. Install Microsoft Python and Pylance for editing. Run **XRP: Configure Python Completion** to add the bundled XRPLib signatures and common MicroPython definitions to your user Python analysis paths. Run it again after installing a new version. No desktop XRPLib install is required.
 3. Open the XRP activity bar and choose **Connect**. Connecting interrupts the current program. The list refreshes while open. Select by port, USB ID or serial number. Built-in UARTs are hidden, but you can still enter a path manually. The RP2040 XRP Beta shares USB ID 2e8a:0005 with other Pico boards. Unplug and reconnect the robot to see which entry changes. The Robot view shows the device, voltage and versions. Refresh to read them again. By default the extension scans every three seconds, offers new matches, and reconnects one remembered USB robot automatically when its serial number matches. Multiple matches require selection. Disable `xrp.autoReconnect` to turn off background discovery. Disconnect pauses discovery until you connect manually or reload.
 4. On a freshly flashed board, choose **Install XRPLib** in the Robot view and restart the board. Run **XRP: Open Example**, choose `dashboard.py`, and save the file locally. Open **XRP: Sensor Dashboard**, then use **XRP: Run Once** in the Python editor. Use **XRP: Stop** to interrupt it. Keep wheels clear of the bench when testing motor programs.
@@ -39,6 +39,30 @@ Use **Deploy Project** to copy saved Python, MPY, JSON, text and CSV dependencie
 Local and robot storage work offline. For Drive, enable the Google Drive API in a Google Cloud project and configure a desktop OAuth client and consent screen. Allow your test users or organization. Set `xrp.googleClientId` or enter it at sign-in. The command asks for the desktop client secret, opens the system browser and receives the callback on loopback. Client credentials and the refresh token are kept in VS Code SecretStorage. **Disconnect Google Drive** clears them locally. Revoke access separately in Google account settings.
 
 Use **Connect Google Drive** to open the app's XRPCode folder or resume an existing sign-in. Access is limited to drive.file. If earlier XRPWeb files are invisible, download them through Drive and use **Import into Google Drive** to select local copies. Use **Download** to export. Drive supports direct editing, Run and backup folders. It does not continuously synchronize the local workspace. Avoid editing one file concurrently from multiple clients.
+
+## Provision one classroom set
+
+Open **XRP → Maintenance → Provision Robots** or run **XRP: Provision Robots** in the Command Palette. First try one backed-up controller. Keep it connected throughout the operation. Disconnect unrelated Pico boards and close other serial monitors.
+
+1. Choose **Install robot files** to replace matching files, including startup code, while leaving firmware and unrelated files in place. Choose **Erase and provision** to permanently clear the entire flash, install the board-specific XRP MicroPython image, and load a clean filesystem. Use **XRP: Backup Robot** first if anything on the board matters.
+2. Choose **Git repository** or **Local folder**. The default Git URL is https://github.com/dan-blue/gfu_xrp_robot_filesystem.git. Use a trusted source. Its Python startup files can run when you restart the robot.
+3. Review the revision and files in **Output → XRP Provisioning**. Select one to ten USB robots. Check serial numbers, ports and drive paths before accepting the final confirmation.
+4. Follow each robot's progress in the output channel. Successful jobs verify every uploaded file by reading it back. Restart the robots when ready to load the new startup code. Retry failed targets separately.
+
+**XRP: Enter BOOTSEL** reboots selected USB MicroPython robots into the bootloader without erasing them. For controllers without working MicroPython, hold BOOTSEL while reconnecting them and choose their boot drives in the erase workflow. Boot drives identify the chip family but cannot distinguish an XRP from every other Pico board.
+
+### How the source is applied
+
+- The selected folder or repository root maps to the robot root. The extension supplies XRPLib, BLE, phew, examples and a default main.py. Your files take precedence, including GFULib, GFUTests and the GFU modifications under lib/XRPLib. **Update XRPLib** can overwrite these modifications. Reapply the GFU source after a stock library update.
+- The GFU repository is a filesystem overlay. The installer uses its own checksum-verified Raspberry Pi universal flash erase utility and the bundled RP2040 or RP2350 MicroPython image. Source UF2 files, including the older GFU erase image, are ignored.
+- Git sources require Git on PATH and an HTTPS URL. Use your Git credential manager for private repositories. Every pull checks tags, highlights the highest stable semantic version (such as v1.2.3), and compares it with the last fully successful batch from that URL on this computer. Untagged repositories default to the current branch head. You can also choose a tag explicitly. The installer pins one commit for the whole batch and aborts if the reference changes while fetching.
+- Local folders work offline. The loader includes Python, MPY, JSON, TXT, CSV, BIN, DAT, HTML, CSS, JS, PNG, JPG, BMP, WAV, INI and CFG files. Hidden paths, symlinks, common environment directories and credential filenames are skipped. Review the list for private files. Limits are 600 source files and 4 MiB, with a 1 MiB combined limit for full erasure.
+
+### Batch behavior and recovery
+
+Linux tracks each board through its physical USB path using sysfs and lsblk. Unmounted Linux drives require udisksctl. Keep each board on its original port. On Windows and macOS, let the OS mount boot drives. Where physical port tracking is unavailable, bootloader transitions run one at a time while file transfers can overlap. Start with all boards in serial mode or select boot drives separately. An ambiguous or changed device stops that job.
+
+Cancellation is checked between files and before erasing. Once erase starts, the installer attempts to finish restoring MicroPython before stopping. Interrupted operations can leave incomplete files. If a board remains in BOOTSEL, reconnect it, then use **Install Firmware** followed by **Install robot files** to recover without another erase.
 
 ## Backup and recovery
 

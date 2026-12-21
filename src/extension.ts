@@ -1,3 +1,4 @@
+import { provisioning } from "./features/provision";
 import * as v from "vscode";
 import { views, XRPContext, XRPFeature } from "./core";
 import { program } from "./features/program";
@@ -12,6 +13,7 @@ export function activate(c: v.ExtensionContext) {
     program,
     drive,
     maintenance,
+    provisioning,
     tools,
   ];
   for (const feature of features) {

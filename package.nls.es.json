@@ -34,5 +34,7 @@
   "course": "Curso",
   "forum": "Foro",
   "mount": "Agregar al explorador",
-  "installFirmware": "Instalar firmware"
+  "installFirmware": "Instalar firmware",
+  "provision": "Preparar robots",
+  "bootloader": "Entrar en BOOTSEL"
 }
