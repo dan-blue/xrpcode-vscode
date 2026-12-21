@@ -174,6 +174,27 @@ export class Session extends EventEmitter {
   exec(code: string, stream = false) {
     return this.exclusive(() => this.raw(code, stream));
   }
+  // The board disappears immediately after machine.bootloader(). Do not
+  // wait for the normal raw-REPL trailer or send Ctrl+B to a closed port.
+  async bootloader() {
+    if (this.running) throw Error("Stop the robot before entering BOOTSEL");
+    if (
+      (await this.exec(
+        "import machine\nprint(hasattr(machine,'bootloader'))",
+      )) !== "True"
+    )
+      throw Error("Hold BOOTSEL while reconnecting this controller");
+    await this.exclusive(async () => {
+      this.buf = "";
+      await this.exchange("\r\x03\x03\x01", "raw REPL; CTRL-B to exit\r\n>");
+      await this.send("import machine\nmachine.bootloader()\x04");
+      for (let i = 0; i < 50 && !this.closed; i++) await delay(100);
+      if (!this.closed)
+        throw Error(
+          "No disconnect after requesting BOOTSEL. Hold BOOTSEL while reconnecting.",
+        );
+    });
+  }
   async info() {
     const response = await this.exec(
       "import machine,sys,os,json,binascii\ntry:\n with open('/lib/XRPLib/version.py') as _ver:\n  v=_ver.read().split('=')[-1].strip().strip(chr(34)).strip(chr(39))\nexcept Exception:\n v='unknown' if 'XRPLib' in (os.listdir('/lib') if 'lib' in os.listdir('/') else []) else 'not installed'\ntry:\n b=machine.ADC(machine.Pin('BOARD_VIN_MEASURE')).read_u16()*14/65536\nexcept Exception:\n b=0\nprint(json.dumps([binascii.hexlify(machine.unique_id()).decode(),os.uname().machine,sys.version,v,b]))",

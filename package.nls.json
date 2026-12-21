@@ -34,5 +34,7 @@
   "course": "Curriculum",
   "forum": "Community Forum",
   "mount": "Add to Explorer",
-  "installFirmware": "Install Firmware"
+  "installFirmware": "Install Firmware",
+  "provision": "Provision Robots",
+  "bootloader": "Enter BOOTSEL"
 }

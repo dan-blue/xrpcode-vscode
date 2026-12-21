@@ -45,6 +45,9 @@ export class Item extends v.TreeItem {
   }
 }
 export class XRPContext {
+  provisioning = false;
+  connecting = false;
+  activeCommands = 0;
   boots: BootDrive[] = [];
   session?: Session;
   info?: Awaited<ReturnType<Session["info"]>>;
@@ -94,7 +97,16 @@ export class XRPContext {
     this.add(
       v.commands.registerCommand("xrp." + name, async (...args) => {
         try {
-          return await action(...args);
+          if (this.provisioning)
+            throw Error(
+              "Provisioning in progress. See XRP Provisioning for details.",
+            );
+          this.activeCommands++;
+          try {
+            return await action(...args);
+          } finally {
+            this.activeCommands--;
+          }
         } catch (e) {
           fail(e);
         }
@@ -208,6 +220,8 @@ export function views(x: XRPContext) {
       item("help", "question"),
     ],
     maintenance: () => [
+      item("provision", "server-process"),
+      item("bootloader", "debug-restart"),
       item("firmware", "chip"),
       item("library", "library"),
       item("drivers", "extensions"),

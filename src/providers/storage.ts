@@ -14,11 +14,23 @@ export interface StorageProvider {
 export class Robot implements StorageProvider {
   constructor(private current: (u: v.Uri) => Session) {}
   async list(u: v.Uri): Promise<Entry[]> {
-    const text = await this.current(u).exec(
-      "import os,json\nprint(json.dumps([[i[0],i[1],i[3] if len(i)>3 else 0] for i in os.ilistdir(" +
-        quote(u.path) +
-        ")]))",
-    );
+    // VS Code probes the parent with stat before calling createDirectory.
+    // On a fresh board even /lib can be missing. Only ENOENT is recoverable.
+    const text = await this.current(u)
+      .exec(
+        "import os,json\nprint(json.dumps([[i[0],i[1],i[3] if len(i)>3 else 0] for i in os.ilistdir(" +
+          quote(u.path) +
+          ")]))",
+      )
+      .catch((error: unknown) => {
+        if (
+          error instanceof Error &&
+          /OSError: \[Errno 2\] ENOENT\s*$/.test(error.message)
+        ) {
+          throw v.FileSystemError.FileNotFound(u);
+        }
+        throw error;
+      });
     return JSON.parse(text).map(
       ([name, mode, size]: [string, number, number]) => [
         name,

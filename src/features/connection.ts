@@ -67,8 +67,7 @@ import {
 export const connection: XRPFeature = {
   id: "connection",
   activate(x) {
-    let busy = false,
-      retry = true,
+    let retry = true,
       serial: string | undefined = x.c.globalState.get("usb");
     function disconnect() {
       retry = false;
@@ -108,8 +107,8 @@ export const connection: XRPFeature = {
       }
     }
     x.command("connect", async () => {
-      if (busy) return;
-      busy = true;
+      if (x.connecting) return;
+      x.connecting = true;
       try {
         await checkBoot();
         const choice = await selectPort(
@@ -156,7 +155,7 @@ export const connection: XRPFeature = {
           }
         });
       } finally {
-        busy = false;
+        x.connecting = false;
       }
     });
     x.command("disconnect", async () => {
@@ -209,9 +208,14 @@ export const connection: XRPFeature = {
     });
     let lastSeen = "";
     async function discover() {
-      if (!retry || busy || x.session || !settings().get("autoReconnect"))
+      if (
+        !retry ||
+        x.connecting ||
+        x.session ||
+        !settings().get("autoReconnect")
+      )
         return;
-      busy = true;
+      x.connecting = true;
       try {
         const found = candidates(await scan(), serial);
         if (!retry || x.session) return;
@@ -250,10 +254,11 @@ export const connection: XRPFeature = {
       } catch {
         // A transient enumeration failure should not disable future scans.
       } finally {
-        busy = false;
+        x.connecting = false;
       }
     }
     function poll() {
+      if (x.provisioning) return;
       if (settings().get("autoReconnect")) void checkBoot();
       void discover();
     }
