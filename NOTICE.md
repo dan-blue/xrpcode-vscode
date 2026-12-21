@@ -97,3 +97,9 @@ SOFTWARE.
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
+
+## Raspberry Pi flash erase utility
+
+The universal flash_nuke.uf2 comes from https://datasheets.raspberrypi.com/soft/flash_nuke.uf2
+and the pico-examples project. See resources/firmware/flash_nuke.LICENSE.txt.
+GFU robot files are retrieved at the user's request and are not bundled.

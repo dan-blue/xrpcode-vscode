@@ -18,12 +18,14 @@
     "@microsoft/vscode-serial-monitor-api": "^0.1.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "semver": "^7.8.6",
     "serialport": "^13.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/semver": "^7.8.0",
     "@types/vscode": "1.96",
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
