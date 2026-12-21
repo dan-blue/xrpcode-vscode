@@ -8,7 +8,7 @@
     "test": "vitest run",
     "test:host": "node test/host.cjs",
     "vscode:prepublish": "npm run build",
-    "package": "vsce package --allow-missing-repository --skip-license"
+    "package": "vsce package --allow-missing-repository"
   },
   "keywords": [],
   "author": "",
@@ -355,7 +355,8 @@
           "type": "string",
           "default": "python3",
           "description": "Python interpreter with bleak installed for Bluetooth.",
-          "scope": "application"
+          "scope": "application",
+          "defaultWindows": "python"
         },
         "xrp.compiler": {
           "type": "string",
@@ -370,6 +371,19 @@
           "scope": "application"
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "xrp.once",
+        "key": "ctrl+alt+f5",
+        "mac": "cmd+alt+f5",
+        "when": "editorLangId == python"
+      },
+      {
+        "command": "xrp.stop",
+        "key": "ctrl+alt+f6",
+        "mac": "cmd+alt+f6"
+      }
+    ]
   }
 }

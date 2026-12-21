@@ -7,13 +7,9 @@ from .pid import PID
 class EncodedMotor:
     ZERO_EFFORT_BREAK: int
     ZERO_EFFORT_COAST: int
-    _DEFAULT_LEFT_MOTOR_INSTANCE: int
-    _DEFAULT_RIGHT_MOTOR_INSTANCE: int
-    _DEFAULT_MOTOR_THREE_INSTANCE: int
-    _DEFAULT_MOTOR_FOUR_INSTANCE: int
 
     @classmethod
-    def get_default_encoded_motor(cls, index: int=1):
+    def get_default_encoded_motor(cls, index: int=...) -> 'EncodedMotor':
         ...
 
     def __init__(self, motor, encoder: Encoder):
@@ -43,7 +39,7 @@ class EncodedMotor:
     def get_speed(self) -> float:
         ...
 
-    def set_speed(self, speed_rpm: float=None):
+    def set_speed(self, speed_rpm: float=...):
         ...
 
     def set_speed_controller(self, new_controller: Controller):

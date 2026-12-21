@@ -1,12 +1,11 @@
 from machine import Pin, ADC, PWM, I2C, Timer
 class IMU:
-    _DEFAULT_IMU_INSTANCE: int
 
     @classmethod
-    def get_default_imu(cls):
+    def get_default_imu(cls) -> 'IMU':
         ...
 
-    def __init__(self, scl_pin: int | str='I2C_SCL_1', sda_pin: int | str='I2C_SDA_1', addr=LSM_ADDR_PRIMARY):
+    def __init__(self, scl_pin: int | str=..., sda_pin: int | str=..., addr=...):
         ...
 
     def _default_config(self):
@@ -33,10 +32,10 @@ class IMU:
     def _r_w_reg(self, reg, dat, mask):
         ...
 
-    def _set_bdu(self, bdu=True):
+    def _set_bdu(self, bdu=...):
         ...
 
-    def _set_if_inc(self, if_inc=True):
+    def _set_if_inc(self, if_inc=...):
         ...
 
     def _raw_to_mg(self, raw):
@@ -48,7 +47,7 @@ class IMU:
     def is_connected(self):
         ...
 
-    def reset(self, wait_for_reset=True, wait_timeout_ms=100):
+    def reset(self, wait_for_reset=..., wait_timeout_ms=...):
         ...
 
     def get_acc_x(self):
@@ -114,19 +113,19 @@ class IMU:
     def _temperature_irq(self):
         ...
 
-    def acc_scale(self, value=None):
+    def acc_scale(self, value=...):
         ...
 
-    def gyro_scale(self, value=None):
+    def gyro_scale(self, value=...):
         ...
 
-    def acc_rate(self, value=None):
+    def acc_rate(self, value=...):
         ...
 
-    def gyro_rate(self, value=None):
+    def gyro_rate(self, value=...):
         ...
 
-    def calibrate(self, calibration_time: float=1, vertical_axis: int=2):
+    def calibrate(self, calibration_time: float=..., vertical_axis: int=...):
         ...
 
     def _start_timer(self):

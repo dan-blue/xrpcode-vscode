@@ -1,12 +1,11 @@
 from machine import Pin, ADC, PWM, I2C, Timer
 class Board:
-    _DEFAULT_BOARD_INSTANCE: int
 
     @classmethod
-    def get_default_board(cls):
+    def get_default_board(cls) -> 'Board':
         ...
 
-    def __init__(self, vin_pin='BOARD_VIN_MEASURE', button_pin='BOARD_USER_BUTTON', rgb_led_pin='BOARD_NEOPIXEL', led_pin='LED'):
+    def __init__(self, vin_pin=..., button_pin=..., rgb_led_pin=..., led_pin=...):
         ...
 
     def are_motors_powered(self) -> bool:
@@ -24,7 +23,7 @@ class Board:
     def led_off(self):
         ...
 
-    def led_blink(self, frequency: int=0):
+    def led_blink(self, frequency: int=...):
         ...
 
     def set_rgb_led(self, r: int, g: int, b: int):

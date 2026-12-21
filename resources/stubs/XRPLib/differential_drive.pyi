@@ -6,13 +6,12 @@ from .pid import PID
 from .timeout import Timeout
 
 class DifferentialDrive:
-    _DEFAULT_DIFFERENTIAL_DRIVE_INSTANCE: int
 
     @classmethod
-    def get_default_differential_drive(cls):
+    def get_default_differential_drive(cls) -> 'DifferentialDrive':
         ...
 
-    def __init__(self, left_motor: EncodedMotor, right_motor: EncodedMotor, imu: IMU=None, wheel_diam: float=6.0, wheel_track: float=15.5):
+    def __init__(self, left_motor: EncodedMotor, right_motor: EncodedMotor, imu: IMU=..., wheel_diam: float=..., wheel_track: float=...):
         ...
 
     def set_effort(self, left_effort: float, right_effort: float) -> None:
@@ -39,8 +38,8 @@ class DifferentialDrive:
     def get_right_encoder_position(self) -> float:
         ...
 
-    def straight(self, distance: float, max_effort: float=0.5, timeout: float=None, main_controller: Controller=None, secondary_controller: Controller=None) -> bool:
+    def straight(self, distance: float, max_effort: float=..., timeout: float=..., main_controller: Controller=..., secondary_controller: Controller=...) -> bool:
         ...
 
-    def turn(self, turn_degrees: float, max_effort: float=0.5, timeout: float=None, main_controller: Controller=None, secondary_controller: Controller=None, use_imu: bool=True) -> bool:
+    def turn(self, turn_degrees: float, max_effort: float=..., timeout: float=..., main_controller: Controller=..., secondary_controller: Controller=..., use_imu: bool=...) -> bool:
         ...

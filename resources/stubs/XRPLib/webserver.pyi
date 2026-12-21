@@ -2,16 +2,16 @@ from machine import Pin, ADC, PWM, I2C, Timer
 class Webserver:
 
     @classmethod
-    def get_default_webserver(cls):
+    def get_default_webserver(cls) -> 'Webserver':
         ...
 
     def __init__(self):
         ...
 
-    def start_network(self, ssid: str=None, robot_id: int=None, password: str=None):
+    def start_network(self, ssid: str=..., robot_id: int=..., password: str=...):
         ...
 
-    def connect_to_network(self, ssid: str=None, password: str=None, timeout=10):
+    def connect_to_network(self, ssid: str=..., password: str=..., timeout=...):
         ...
 
     def start_server(self):
@@ -67,6 +67,3 @@ def hotspot(request):
 @server.catchall()
 def catch_all(request):
     ...
-_HTML1: int
-_HTML_ARROWS: int
-_HTML2: int

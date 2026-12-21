@@ -1,6 +1,5 @@
 from machine import Pin, ADC, PWM, I2C, Timer
 class Gamepad:
-    _DEFAULT_GAMEPAD_INSTANCE: int
     X1: int
     Y1: int
     X2: int
@@ -21,7 +20,7 @@ class Gamepad:
     DPAD_R: int
 
     @classmethod
-    def get_default_gamepad(cls):
+    def get_default_gamepad(cls) -> 'Gamepad':
         ...
 
     def __init__(self):

@@ -27,7 +27,7 @@ class MotorGroup(EncodedMotor):
     def get_speed(self) -> float:
         ...
 
-    def set_speed(self, target_speed_rpm: float=None):
+    def set_speed(self, target_speed_rpm: float=...):
         ...
 
     def set_speed_controller(self, new_controller):
