@@ -1,0 +1,375 @@
+{
+  "name": "xrpcode",
+  "version": "0.1.0",
+  "description": "Develop and deploy Python programs on XRP robots over USB and Bluetooth.",
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "tsc && esbuild src/extension.ts --bundle --platform=node --external:vscode --external:serialport --outfile=dist/extension.js && esbuild src/panel.tsx --bundle --minify --outfile=dist/panel.js",
+    "test": "vitest run",
+    "test:host": "node test/host.cjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --allow-missing-repository --skip-license"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "dependencies": {
+    "@microsoft/vscode-serial-monitor-api": "^0.1.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/vscode": "1.96",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "displayName": "XRPCode",
+  "publisher": "xrpcode-local",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onFileSystem:xrp",
+    "onFileSystem:xrpdrive"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "xrp.connect",
+        "title": "%connect%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.disconnect",
+        "title": "%disconnect%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.monitor",
+        "title": "%monitor%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.refresh",
+        "title": "%refresh%",
+        "category": "XRP",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "xrp.run",
+        "title": "%run%",
+        "category": "XRP",
+        "icon": "$(play)"
+      },
+      {
+        "command": "xrp.once",
+        "title": "%once%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.stop",
+        "title": "%stop%",
+        "category": "XRP",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "xrp.startup",
+        "title": "%startup%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.upload",
+        "title": "%upload%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.download",
+        "title": "%download%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.deploy",
+        "title": "%deploy%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.compile",
+        "title": "%compile%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.repl",
+        "title": "%repl%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.reset",
+        "title": "%reset%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.firmware",
+        "title": "%firmware%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.library",
+        "title": "%library%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.backup",
+        "title": "%backup%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.restore",
+        "title": "%restore%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.examples",
+        "title": "%examples%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.dashboard",
+        "title": "%dashboard%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.gamepad",
+        "title": "%gamepad%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.drivers",
+        "title": "%drivers%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.signIn",
+        "title": "%signIn%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.signOut",
+        "title": "%signOut%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.importDrive",
+        "title": "%importDrive%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.newFile",
+        "title": "%newFile%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.mkdir",
+        "title": "%mkdir%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.rename",
+        "title": "%rename%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.delete",
+        "title": "%delete%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.stubs",
+        "title": "%stubs%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.help",
+        "title": "%help%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.api",
+        "title": "%api%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.course",
+        "title": "%course%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.forum",
+        "title": "%forum%",
+        "category": "XRP"
+      },
+      {
+        "command": "xrp.mount",
+        "title": "%mount%",
+        "category": "XRP"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "xrp",
+          "title": "XRP",
+          "icon": "resources/xrp.svg"
+        }
+      ]
+    },
+    "views": {
+      "xrp": [
+        {
+          "id": "xrp.robot",
+          "name": "Robot"
+        },
+        {
+          "id": "xrp.files",
+          "name": "Robot Files"
+        },
+        {
+          "id": "xrp.drive",
+          "name": "Google Drive"
+        },
+        {
+          "id": "xrp.tools",
+          "name": "Tools"
+        },
+        {
+          "id": "xrp.maintenance",
+          "name": "Maintenance"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "xrp.refresh",
+          "when": "view =~ /^xrp[.]/",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "xrp.run",
+          "when": "resourceExtname == .py",
+          "group": "navigation@0"
+        },
+        {
+          "command": "xrp.stop",
+          "when": "resourceExtname == .py",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "xrp.upload",
+          "when": "resourceExtname == .py",
+          "group": "xrp@0"
+        },
+        {
+          "command": "xrp.once",
+          "when": "resourceExtname == .py",
+          "group": "xrp@1"
+        },
+        {
+          "command": "xrp.startup",
+          "when": "resourceExtname == .py",
+          "group": "xrp@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "xrp.newFile",
+          "when": "viewItem == folder || viewItem == root",
+          "group": "1_create@0"
+        },
+        {
+          "command": "xrp.mkdir",
+          "when": "viewItem == folder || viewItem == root",
+          "group": "1_create@1"
+        },
+        {
+          "command": "xrp.rename",
+          "when": "viewItem == folder || viewItem == file",
+          "group": "3_edit@0"
+        },
+        {
+          "command": "xrp.delete",
+          "when": "viewItem == folder || viewItem == file",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "xrp.download",
+          "when": "viewItem == file",
+          "group": "2_copy@0"
+        },
+        {
+          "command": "xrp.upload",
+          "when": "viewItem == file",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "xrp.mount",
+          "when": "viewItem == root",
+          "group": "2_copy@0"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "XRP",
+      "properties": {
+        "xrp.googleClientId": {
+          "type": "string",
+          "default": "",
+          "description": "Google desktop OAuth client ID.",
+          "scope": "application"
+        },
+        "xrp.python": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python interpreter with bleak installed for Bluetooth.",
+          "scope": "application"
+        },
+        "xrp.compiler": {
+          "type": "string",
+          "default": "mpy-cross",
+          "description": "Path to the matching MicroPython cross compiler.",
+          "scope": "application"
+        },
+        "xrp.autoReconnect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reconnect the previously selected XRP USB device by serial number.",
+          "scope": "application"
+        }
+      }
+    }
+  }
+}
